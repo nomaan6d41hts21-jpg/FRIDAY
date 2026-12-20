@@ -255,9 +255,11 @@ class Commands(private val ctx: Context, private val say: (String) -> Unit) {
         val digits = name.filter { it.isDigit() }
         if (digits.length >= 8) return norm(digits)
         if (ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
-        val ph = ContactsContract.CommonDataKinds.Phone
-        ctx.contentResolver.query(
-            ph.CONTENT_URI, arrayOf(ph.NUMBER), "${ph.DISPLAY_NAME} LIKE ?", arrayOf("%$name%"), null
+                ctx.contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " LIKE ?",
+            arrayOf("%$name%"), null
         )?.use { c -> if (c.moveToFirst()) return norm(c.getString(0)) }
         return null
     }
